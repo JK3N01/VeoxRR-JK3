@@ -737,7 +737,7 @@ static void TickWeapons(const Context& ctx, bool enabled, bool refresh, std::uin
 
     // The weapon in hand: character <CurrentWeaponSkin> -> _data -> value.
     const std::uintptr_t prim = Ptr(ctx.serverModel +
-        FieldOffset(ctx.serverModel, "<CurrentWeaponSkin>k__BackingField", 0x308));
+        FieldOffset(ctx.serverModel, "<CurrentWeaponSkin>k__BackingField", 0x310));
     const std::string held = IdOf(PtrFresh(Ptr(prim + 0x10) + rr::ReferenceData::Value));
     if (!held.empty()) {
         state.heldWeapon = WeaponDisplayName(WeaponKeyOf(held));

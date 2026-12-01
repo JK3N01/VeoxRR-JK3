@@ -2191,10 +2191,8 @@ static void ReadWeaponName(std::uintptr_t characterModel, std::wstring& out, int
     }
 }
 
-// Read a slot identity string. The new offset set stores Il2CppString*
-// directly on BattleCharacterSlotData (+0x30 / +0x38); older sessions put a
-// reference wrapper at that field whose value is +0x18. Validate the runtime
-// class so a wrapper cannot be mistaken for a string.
+// In 01.12 the nickname is a direct string on BattleCharacterSlotModel;
+// clan tags remain wrapped on BattleCharacterSlotData.
 static bool ReadSlotString(std::uintptr_t owner, std::uintptr_t field, std::wstring& out)
 {
     out.clear();
@@ -2233,7 +2231,7 @@ static void ReadSlotIdentity(std::uintptr_t slotValue, EntityData& entity)
         slotData = dataCandidate;
     }
 
-    ReadSlotString(slotData, rr::BattleCharacterSlotData::Nickname, entity.nickname);
+    ReadSlotString(slotValue, rr::BattleCharacterSlotModel::Nickname, entity.nickname);
     ReadSlotString(slotData, rr::BattleCharacterSlotData::ClanTag, entity.clanTag);
 
     const std::uintptr_t pubWrap = ReadPtr(slotData + rr::BattleCharacterSlotData::PublicId);

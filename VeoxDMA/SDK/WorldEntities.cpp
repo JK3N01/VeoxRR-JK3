@@ -2045,22 +2045,18 @@ bool Read(std::uintptr_t battleModel, std::uintptr_t battleEntities, State& out)
                     continue;
 
                 bool isRaided = false;
-                bool isSlotsEmpty = false;
                 const std::uintptr_t raidedWrapper = RobRunMemory::ReadPtr(
                     model + rr::DefenseBlockPublicModel::IsRaided);
                 if (raidedWrapper > 0x10000)
                     Il2Cpp::ReadPrimitiveBool(raidedWrapper, isRaided);
-                const std::uintptr_t emptyWrapper = RobRunMemory::ReadPtr(
-                    model + rr::DefenseBlockPublicModel::IsSlotsEmpty);
-                if (emptyWrapper > 0x10000)
-                    Il2Cpp::ReadPrimitiveBool(emptyWrapper, isSlotsEmpty);
 
                 Entity entity{};
                 entity.id = entry.key;
                 entity.kind = Kind::DefenseBlock;
                 entity.position = position;
-                entity.hasEmptyFlag = true;
-                entity.empty = isSlotsEmpty;
+                // 01.12 removed IsSlotsEmpty; fuse state is unavailable.
+                entity.hasEmptyFlag = false;
+                entity.empty = false;
                 entity.label = isRaided ? "Fuse [raided]" : "Fuse";
                 out.entities.push_back(std::move(entity));
                 ++out.defenseBlocks;
@@ -2114,8 +2110,7 @@ static void ReadDefenseBlock(std::uintptr_t defPtr, BuildingInfo& info)
     const std::uintptr_t raidedW = RobRunMemory::ReadPtr(defPtr + rr::DefenseBlockPublicModel::IsRaided);
     if (raidedW > 0x10000) Il2Cpp::ReadPrimitiveBool(raidedW, info.isRaided);
 
-    const std::uintptr_t emptyW = RobRunMemory::ReadPtr(defPtr + rr::DefenseBlockPublicModel::IsSlotsEmpty);
-    if (emptyW > 0x10000) Il2Cpp::ReadPrimitiveBool(emptyW, info.isFusesEmpty);
+    // 01.12 removed IsSlotsEmpty. InitializeModel now occupies the old field.
 
     const std::uintptr_t lockW = RobRunMemory::ReadPtr(defPtr + rr::DefenseBlockPublicModel::RaidLockTs);
     if (lockW > 0x10000) Il2Cpp::ReadPrimitiveInt64(lockW, info.raidLockTs);
