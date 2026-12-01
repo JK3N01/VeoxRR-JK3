@@ -828,14 +828,14 @@ static void DrawBuildingLine(ImDrawList* dl, ImVec2& cursor, float indent,
 	if (b.name.empty()) return;
 	std::string line = b.name;
 	if (b.hasDefense) {
-		line += b.isFusesEmpty ? "  [no fuses]" : "  [armed]";
+		line += "  [fuses unknown]";
 		if (b.isRaided) line += "  RAIDED";
 	}
 	if (b.doorCount > 0)
 		line += "  doors:" + std::to_string(b.doorsOpen) + "/" + std::to_string(b.doorCount);
 
 	const ImU32 col = b.isRaided ? IM_COL32(255, 80, 80, 255) :
-		(b.isFusesEmpty ? IM_COL32(255, 200, 60, 255) : IM_COL32(200, 255, 200, 255));
+		IM_COL32(220, 220, 220, 255);
 	Esp::DrawOutlinedText(dl, ImVec2(cursor.x + indent, cursor.y), col, font, fs, line.c_str());
 	cursor.y += fs + 2.f;
 }
@@ -935,13 +935,11 @@ void DrawHouseInfo(const RobRunReader::Snapshot* snapshot)
 	// DEFENCE
 	{
 		bool anyRaided = false;
-		bool allEmpty = true;
 		int totalDoors = 0, totalOpen = 0;
 
 		auto accum = [&](const RobRunWorld::BuildingInfo& b) {
 			if (b.hasDefense) {
 				if (b.isRaided) anyRaided = true;
-				if (!b.isFusesEmpty) allEmpty = false;
 			}
 			totalDoors += b.doorCount;
 			totalOpen += b.doorsOpen;
@@ -954,7 +952,7 @@ void DrawHouseInfo(const RobRunReader::Snapshot* snapshot)
 		cursor.y += lineH;
 
 		std::string raidStatus = anyRaided ? "Raided" : "Not raided";
-		std::string fuseStatus = allEmpty ? "No fuses" : "Fuses armed";
+		std::string fuseStatus = "Fuses: unknown";
 		std::string doorStatus = "Doors: " + std::to_string(totalOpen) + "/" + std::to_string(totalDoors) + " open";
 
 		Esp::DrawOutlinedText(dl, ImVec2(cursor.x + indent, cursor.y),
@@ -963,7 +961,7 @@ void DrawHouseInfo(const RobRunReader::Snapshot* snapshot)
 		cursor.y += lineH;
 
 		Esp::DrawOutlinedText(dl, ImVec2(cursor.x + indent, cursor.y),
-			allEmpty ? IM_COL32(255, 200, 60, 255) : IM_COL32(200, 255, 200, 255),
+			IM_COL32(220, 220, 220, 255),
 			font, fs, fuseStatus.c_str());
 		cursor.y += lineH;
 
