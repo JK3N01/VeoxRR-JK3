@@ -135,7 +135,6 @@ struct BuildingInfo {
     std::string name;
     bool hasDefense = false;
     bool isRaided = false;
-    bool isFusesEmpty = false;
     std::int64_t raidLockTs = 0;
     int doorCount = 0;
     int doorsOpen = 0;
